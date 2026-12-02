@@ -1,0 +1,7 @@
+{"latitude":36.95,"longitude":36.2,"generationtime_ms":0.31,"utc_offset_seconds":10800,"timezone":"Europe/Istanbul","timezone_abbreviation":"GMT+3","elevation":91.0,
+"current_units":{"time":"unixtime","interval":"seconds","temperature_2m":"°C","relative_humidity_2m":"%","apparent_temperature":"°C","is_day":"","precipitation":"mm","weather_code":"wmo code","pressure_msl":"hPa","wind_speed_10m":"km/h","wind_direction_10m":"°","wind_gusts_10m":"km/h"},
+"current":{"time":1795161600,"interval":900,"temperature_2m":17.4,"relative_humidity_2m":62,"apparent_temperature":15.9,"is_day":1,"precipitation":0.00,"weather_code":2,"pressure_msl":1016.8,"wind_speed_10m":12.3,"wind_direction_10m":315,"wind_gusts_10m":24.1},
+"hourly_units":{"time":"unixtime","precipitation_probability":"%"},
+"hourly":{"time":[1795161600],"precipitation_probability":[20]},
+"daily_units":{"time":"unixtime","weather_code":"wmo code","temperature_2m_max":"°C","temperature_2m_min":"°C","precipitation_probability_max":"%","sunrise":"unixtime","sunset":"unixtime","uv_index_max":""},
+"daily":{"time":[1795122000,1795208400,1795294800,1795381200,1795467600],"weather_code":[2,61,80,3,0],"temperature_2m_max":[21.3,18.0,16.5,19.2,22.8],"temperature_2m_min":[9.1,11.4,10.2,8.0,7.5],"precipitation_probability_max":[20,85,60,10,0],"sunrise":[1795147920,1795234380,1795320840,1795407300,1795493760],"sunset":[1795184640,1795270980,1795357380,1795443780,1795530180],"uv_index_max":[3.45,1.9,2.6,3.3,3.5]}}

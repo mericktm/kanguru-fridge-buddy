@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Örnek</title>
+<entry><title type="html">Atom başlığı</title><published>2026-11-20T01:00:00+03:00</published></entry>
+<entry><title>İkinci</title><updated>2026-11-19T20:00:00Z</updated></entry></feed>

@@ -1,0 +1,30 @@
+menu "KFB Display"
+
+    config KFB_LCD_PCLK_MHZ
+        int "LCD SPI clock (MHz)"
+        range 10 80
+        default 40
+        help
+            Start at 40 MHz. Raise to 80 MHz only if the test pattern stays clean.
+
+    config KFB_LCD_BGR
+        bool "Panel colour order is BGR"
+        default y
+        help
+            If red and blue are swapped on the R/G/B test dots, toggle this.
+
+    config KFB_LCD_INVERT
+        bool "Invert panel colours"
+        default y
+        help
+            GC9A01 IPS panels usually need inversion. Toggle if black looks white.
+
+    config KFB_LCD_MIRROR_X
+        bool "Mirror X"
+        default y
+
+    config KFB_LCD_MIRROR_Y
+        bool "Mirror Y"
+        default n
+
+endmenu

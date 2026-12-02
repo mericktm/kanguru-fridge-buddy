@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanguru Fridge Buddy</title>
+<style>
+:root{--bg:#000;--card:#0B1214;--line:#1A2428;--text:#fff;--muted:#8A9BA8;--acc:#2EC4B6;--warn:#F2A541;--bad:#E5484D;--ok:#5CC97B}
+:root.light{--bg:#F3F6F7;--card:#fff;--line:#DDE5E8;--text:#0B1214;--muted:#5B6B76}
+@media (prefers-color-scheme:light){:root:not(.dark){--bg:#F3F6F7;--card:#fff;--line:#DDE5E8;--text:#0B1214;--muted:#5B6B76}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header h1{font-size:18px;margin:0;color:var(--acc);flex:1}
+header small{color:var(--muted)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 18px;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row span:first-child{color:var(--muted)}
+button,.btn{background:var(--line);color:var(--text);border:0;border-radius:20px;padding:8px 14px;font:inherit;cursor:pointer}
+button.acc{background:var(--acc);color:#000;font-weight:600}
+button.bad{background:var(--bad);color:#fff}
+button.on{background:var(--acc);color:#000}
+button:disabled{opacity:.5;cursor:default}
+input,select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:600}
+.healthy{background:rgba(92,201,123,.18);color:var(--ok)}.warning{background:rgba(242,165,65,.2);color:var(--warn)}.error,.critical{background:rgba(229,72,77,.18);color:var(--bad)}.info{background:var(--line);color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--acc)}
+.msg{margin-top:10px;padding:10px;border-radius:10px;background:var(--line);display:none}
+.msg.show{display:block}.msg.ok{color:var(--ok)}.msg.bad{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:500}
+.hide{display:none!important}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+canvas{width:100%;height:80px}
+</style>
+</head>
+<body>
+<header><h1>Kanguru Fridge Buddy</h1><small id="hdr"></small>
+<button id="langBtn">EN</button><button id="themeBtn">◐</button></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s);
+const T={tr:{status:'Durum',settings:'Ayarlar',wifi:'Wi-Fi',keys:'API anahtarları',backup:'Yedekleme',update:'Güncelleme',device:'Cihaz',notes:'Bildirimler',history:'Geçmiş',
+device_info:'Cihaz bilgisi',health:'Sistem sağlığı',perf:'Performans',battery:'Pil',version:'Sürüm',serial:'Seri no',uptime:'Çalışma süresi',ip:'IP',network:'Ağ',signal:'Sinyal',
+reset:'Son açılış',commit:'Commit',built:'Derleme',partition:'Bölüm',left:'Kullanılmazsa kapanır',signed:'İmzalı güncelleme',on:'açık',off:'kapalı',cpu:'CPU',ram:'RAM (iç)',psram:'PSRAM',storage:'Depolama',tasks:'Görevler',
+lang:'Dil',scr:'Ekran zaman aşımı',never:'Hiç (pilde 5 dk)',sec:'sn',min:'dk',stocks:'Borsa hisseleri',stocks_note:'Borsa İstanbul kodları (ör. THYAO, ASELS). En fazla 3. Fiyatlar gecikmelidir (yaklaşık 15 dk). Kaynak:',src_yahoo:'Yahoo Finance (anahtarsız, resmî olmayan)',src_oanor:'oanor.com (API anahtarıyla)',brightness:'Parlaklık',saver:'Pil tasarrufu',chg:'Şarjda ekran açık',tz:'Saat dilimi',location:'Hava durumu konumu',useip:'IP ile bul',news:'Haber kaynakları',
+name:'Ad',url:'Adres (https://)',market:'Altın/döviz kaynağı (boş: varsayılan)',favs:'Favoriler (sırayla)',kanguru:'Kanguru',happiness:'Mutluluk',energy:'Enerji',attention:'İlgi',
+save:'Kaydet',saved:'Kaydedildi',scan:'Ağları tara',connect:'Bağlan ve kaydet',password:'Şifre',wifi_note:'Yeni ağ çalışmazsa eski ağa geri dönülür. Cihaz başka ağa geçerse bu sayfa bağlantıyı kaybeder: cihaz ekranına bak.',
+current:'Kayıtlı ağ',testing:'Deneniyor…',ok:'Bağlandı ve kaydedildi',failed:'Bağlanamadı, eski ağ korunuyor',keys_note:'Anahtarlar yalnızca cihazda saklanır; yedeklere ve loglara girmez. Burada yalnızca son 4 karakter görünür.',
+key:'Anahtar',base:'API adresi',remove:'Sil',notset:'Ayarlı değil',download:'Yedeği indir',backup_note:'Ayarlar, favoriler, kaynaklar, Kanguru ve zamanlayıcı ayarları. Wi-Fi şifresi ve API anahtarları yedeğe girmez.',
+restore:'Geri yükle',choose:'Dosya seç',check:'Kontrol et',confirm_dev:'Cihazda onay bekleniyor: 2 sn basılı tut (30 sn).',denied:'Cihazda reddedildi',expired:'Süre doldu, iptal edildi',
+fw_note:'Yalnızca bu cihaz için derlenmiş .bin dosyası (build/kanguru_fridge_buddy.bin). Pil en az %50 veya USB gücü gerekir. Yeni yazılım 60 sn sorunsuz çalışmazsa eski sürüme dönülür.',
+install:'Yükle',bin_small:'Dosya çok küçük: bu bir yazılım imajı değil (bootloader veya bölüm tablosu olabilir).',bin_big:'Dosya güncelleme bölümüne (4 MB) sığmıyor.',bin_bad:'Bu bir ESP32 yazılım imajı değil.',bin_other:'Bu cihaz için derlenmiş bir yazılım değil',uploading:'Yükleniyor',restarting:'Cihaz yeniden başlıyor…',screenshot:'Ekran görüntüsü',take:'Görüntü al',restart:'Yeniden başlat',factory:'Fabrika ayarları',
+factory_note:'Ayarlar, Wi-Fi ve kayıtlı veriler silinir; seri numarası korunur. Önce yedek al.',sure:'Emin misin?',allow:'Tarayıcı bildirimlerine izin ver',
+time:'Zaman',level:'Seviye',title:'Başlık',action:'İşlem',result:'Sonuç',search:'Ara',all:'Tümü',export:'Dışa aktar',edit_cards:'Kartları düzenle',
+entries:'kayıt',skipped:'atlanan',other_dev:'Başka bir cihazdan',created:'Oluşturma',hours:'sa',minutes:'dk',err:'Hata',none:'Kayıt yok',note_perf:'CPU görev bazında ölçülür; uygulamalar aynı arayüz görevinde çalıştığı için uygulama bazında ölçüm yoktur.',
+longrun:'Uzun süreli kayıt',crashes:'Çökme raporları',rows:'kayıt',boots:'açılış',feedfail:'veri hatası',lr_bat:'Pil yüzdesi (turkuaz: pilde, turuncu: USB).',lr_note:'10 dakikada bir iç RAM: turkuaz boş, gri en büyük blok, turuncu açılıştan beri en düşük; kırmızı çizgi yeniden başlama. Sürekli düşen turkuaz çizgi bellek kaçağıdır.',nocrash:'Çökme raporu yok',a2l:'Fonksiyon adları için (aynı derlemenin .elf dosyasıyla):',samebuild:'bu derleme',otherbuild:'başka derleme',crashes_h:'Çökme raporları',healthy:'Sağlıklı',warning:'Uyarı',error:'Hata',display:'Ekran',touch:'Dokunmatik',imu:'IMU',memory:'Bellek',flash:'Flash',firmware:'Yazılım',usb:'USB gücü',yes:'var',no:'yok'},
+en:{status:'Status',settings:'Settings',wifi:'Wi-Fi',keys:'API keys',backup:'Backup',update:'Update',device:'Device',notes:'Notifications',history:'History',
+device_info:'Device',health:'System health',perf:'Performance',battery:'Battery',version:'Version',serial:'Serial',uptime:'Uptime',ip:'IP',network:'Network',signal:'Signal',
+reset:'Last start',commit:'Commit',built:'Built',partition:'Partition',left:'Closes if unused in',signed:'Signed updates',on:'on',off:'off',cpu:'CPU',ram:'RAM (internal)',psram:'PSRAM',storage:'Storage',tasks:'Tasks',
+lang:'Language',scr:'Screen timeout',never:'Never (5 min on battery)',sec:'s',min:'min',stocks:'Stocks',stocks_note:'Borsa Istanbul codes (e.g. THYAO, ASELS). Up to 3. Prices are delayed (about 15 min). Source:',src_yahoo:'Yahoo Finance (no key, unofficial)',src_oanor:'oanor.com (with an API key)',brightness:'Brightness',saver:'Power saver',chg:'Screen on while charging',tz:'Time zone',location:'Weather location',useip:'Find by IP',news:'News sources',
+name:'Name',url:'URL (https://)',market:'Gold/currency source (empty: default)',favs:'Favourites (in order)',kanguru:'Kanguru',happiness:'Happiness',energy:'Energy',attention:'Attention',
+save:'Save',saved:'Saved',scan:'Scan networks',connect:'Connect and save',password:'Password',wifi_note:'If the new network fails, the device goes back to the old one. If it moves to another network this page loses the connection: watch the device screen.',
+current:'Saved network',testing:'Trying…',ok:'Connected and saved',failed:'Could not connect, old network kept',keys_note:'Keys are stored on the device only; never in backups or logs. Only the last 4 characters are shown.',
+key:'Key',base:'API base URL',remove:'Remove',notset:'Not set',download:'Download backup',backup_note:'Settings, favourites, sources, Kanguru and timer settings. Wi-Fi password and API keys are never included.',
+restore:'Restore',choose:'Choose file',check:'Check',confirm_dev:'Waiting for the device: hold for 2 s (30 s).',denied:'Rejected on the device',expired:'Timed out, cancelled',
+fw_note:'Only a .bin built for this device (build/kanguru_fridge_buddy.bin). Needs 50 % battery or USB power. If the new firmware does not run 60 s without trouble, the old one comes back.',
+install:'Install',bin_small:'File too small: not a firmware image (bootloader or partition table?).',bin_big:'File does not fit the update partition (4 MB).',bin_bad:'Not an ESP32 firmware image.',bin_other:'Not a firmware built for this device',uploading:'Uploading',restarting:'The device restarts…',screenshot:'Screenshot',take:'Take',restart:'Restart',factory:'Factory reset',
+factory_note:'Settings, Wi-Fi and saved data are erased; the serial number is kept. Make a backup first.',sure:'Are you sure?',allow:'Allow browser notifications',
+time:'Time',level:'Level',title:'Title',action:'Action',result:'Result',search:'Search',all:'All',export:'Export',edit_cards:'Edit cards',
+entries:'entries',skipped:'skipped',other_dev:'From another device',created:'Created',hours:'h',minutes:'min',err:'Error',none:'Nothing yet',note_perf:'CPU is measured per task; apps share the UI task, so per-app use is not measured.',
+longrun:'Long-run log',crashes:'Crash reports',rows:'rows',boots:'boots',feedfail:'feed errors',lr_bat:'Battery percent (turquoise: on battery, orange: USB).',lr_note:'Internal RAM every 10 minutes: turquoise free, grey largest block, orange lowest since boot; red line a restart. A turquoise line that keeps falling is a leak.',nocrash:'No crash reports',a2l:'Function names (with the .elf of the same build):',samebuild:'this build',otherbuild:'another build',crashes_h:'Crash reports',healthy:'Healthy',warning:'Warning',error:'Error',display:'Display',touch:'Touch',imu:'IMU',memory:'Memory',flash:'Flash',firmware:'Firmware',usb:'USB power',yes:'yes',no:'no'}};
+let L=localStorage.getItem('kfb_lang')||'tr', tab='status', timers=[];
+const t=k=>(T[L][k]||k);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=(u,o)=>fetch(u,o).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j});
+const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const fmtUp=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+'g ':'')+h+t('hours')+' '+m+t('minutes')};
+const kb=b=>Math.round(b/1024)+' KB';
+const dt=s=>s>1700000000?new Date(s*1000).toLocaleString(L):'—';
+function msg(el,text,cls){el.className='msg show '+(cls||'');el.textContent=text}
+function clearTimers(){timers.forEach(clearInterval);timers=[]}
+function theme(){const m=localStorage.getItem('kfb_theme');document.documentElement.className=m||''}
+$('#themeBtn').onclick=()=>{const m=localStorage.getItem('kfb_theme');localStorage.setItem('kfb_theme',m==='dark'?'light':m==='light'?'':'dark');theme()};
+$('#langBtn').onclick=()=>{L=L==='tr'?'en':'tr';localStorage.setItem('kfb_lang',L);render()};
+const TABS=['status','settings','wifi','keys','backup','update','device','notes','history'];
+function render(){document.documentElement.lang=L;$('#langBtn').textContent=L==='tr'?'EN':'TR';
+ $('#nav').innerHTML=TABS.map(x=>`<button class="${x===tab?'on':''}" data-t="${x}">${t(x)}</button>`).join('');
+ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+ clearTimers();({status,settings,wifi,keys,backup,update,device,notes,history})[tab]()}
+/* ---- status: cards can be hidden (kept per browser) ---- */
+const CARDS=['device_info','battery','health','perf','tasks','longrun'];
+function hidden(){try{return JSON.parse(localStorage.getItem('kfb_cards')||'[]')}catch(e){return[]}}
+function status(){const h=hidden();
+ $('#main').innerHTML=`<div class="inline" style="margin-bottom:12px"><button id="ed">${t('edit_cards')}</button><span id="edl" class="inline hide">${CARDS.map(c=>`<label class="inline"><input type=checkbox style="width:auto" data-c="${c}" ${h.includes(c)?'':'checked'}>${t(c)}</label>`).join('')}</span></div>
+ <div class="grid">${CARDS.map(c=>`<div class="card ${h.includes(c)?'hide':''}" id="c_${c}"><h2>${t(c)}</h2><div></div></div>`).join('')}</div>`;
+ $('#ed').onclick=()=>$('#edl').classList.toggle('hide');
+ document.querySelectorAll('#edl input').forEach(i=>i.onchange=()=>{let h=hidden().filter(x=>x!==i.dataset.c);if(!i.checked)h.push(i.dataset.c);localStorage.setItem('kfb_cards',JSON.stringify(h));$('#c_'+i.dataset.c).classList.toggle('hide',!i.checked)});
+ const rows=(id,a)=>{$('#c_'+id+' div').innerHTML=a.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><span>${v}</span></div>`).join('')};
+ const info=()=>api('/api/info').then(j=>{$('#hdr').textContent=j.serial+' · '+j.version;
+  rows('device_info',[[t('version'),esc(j.version)],[t('commit'),esc(j.commit)],[t('built'),esc(j.built)],[t('serial'),esc(j.serial)],['MAC',esc(j.mac)],[t('network'),esc(j.ssid||'—')],[t('ip'),esc(j.ip||'—')],[t('signal'),j.rssi?j.rssi+' dBm':'—'],[t('uptime'),fmtUp(j.uptime)],[t('reset'),esc(j.reset)],[t('partition'),esc(j.partition)],[t('signed'),j.signed_updates?t('on'):t('off')],[t('left'),Math.floor(j.admin_left/60)+':'+String(j.admin_left%60).padStart(2,'0')]]);
+  const b=j.battery;rows('battery',[[t('battery'),b.reading?(b.mv/1000).toFixed(2)+' V · '+(L==='tr'?'%'+b.percent:b.percent+'%'):'—'],[t('usb'),b.usb?t('yes'):t('no')],['',b.full?'✓':b.charging?'⚡':'']])});
+ const health=()=>api('/api/health').then(j=>rows('health',j.components.map(c=>[t(c.id),`<span class="pill ${c.state}">${t(c.state)}</span> <small>${esc(c.detail)}</small>`])));
+ const hist=[];
+ const perf=()=>api('/api/perf').then(j=>{if(j.cpu[0]>=0)hist.push(j.cpu);if(hist.length>60)hist.shift();
+  const pct=(a,b)=>Math.round(100*(1-a/b));
+  $('#c_perf div').innerHTML=`<canvas id=cv width=600 height=160></canvas>
+  <div class="row"><span>${t('cpu')}</span><span>${j.cpu.map((c,i)=>'C'+i+' '+(c<0?'…':c+'%')).join(' · ')}</span></div>
+  <div class="row"><span>${t('ram')}</span><span>${kb(j.heap_total-j.heap_free)} / ${kb(j.heap_total)} (min ${kb(j.heap_min)})</span></div><div class="bar"><i style="width:${pct(j.heap_free,j.heap_total)}%"></i></div>
+  <div class="row"><span>${t('psram')}</span><span>${kb(j.psram_total-j.psram_free)} / ${kb(j.psram_total)}</span></div><div class="bar"><i style="width:${pct(j.psram_free,j.psram_total)}%"></i></div>
+  <div class="row"><span>${t('storage')}</span><span>${kb(j.fs_used)} / ${kb(j.fs_total)}</span></div><div class="bar"><i style="width:${Math.round(100*j.fs_used/j.fs_total)}%"></i></div>
+  <p><small>${t('note_perf')}</small></p>`;
+  const cv=$('#cv'),g=cv.getContext('2d');g.clearRect(0,0,600,160);['#2EC4B6','#F2A541'].forEach((c,k)=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();hist.forEach((v,i)=>{const x=i*10,y=155-v[k]*1.5;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});
+  $('#c_tasks div').innerHTML=`<table><tr><th>${t('tasks')}</th><th>core</th><th>CPU</th><th>stack</th></tr>${j.tasks.sort((a,b)=>b.cpu-a.cpu).slice(0,12).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.core}</td><td>${x.cpu}%</td><td>${x.stack_free}</td></tr>`).join('')}</table>`});
+ const longrun=()=>fetch('/api/longrun').then(r=>r.text()).then(txt=>{const L2=txt.trim().split('\n').slice(1).map(l=>l.split(','));
+  const rows=L2.filter(r=>r.length>=12).map(r=>({t:+r[0],up:+r[1],boot:+r[2],f:+r[3],m:+r[4],b:+r[5],ff:+r[9],ev:r[11],bp:r.length>=15&&r[12]!=='0'?+r[13]:-1,usb:r[14]==='1'}));
+  const last=rows.slice(-144),boots=new Set(rows.map(r=>r.boot)).size,lr=rows[rows.length-1]||{};
+  $('#c_longrun div').innerHTML=`<canvas id=lc width=600 height=160></canvas><div class=row><span>${rows.length} ${t('rows')} · ${boots} ${t('boots')}</span><span>${lr.ff||0} ${t('feedfail')}</span></div>
+  <p><small>${t('lr_note')}</small></p>${last.some(r=>r.bp>=0)?`<canvas id=lb width=600 height=80></canvas><p><small>${t('lr_bat')}</small></p>`:''}<a class=btn href="/api/longrun?format=download">CSV</a>`;
+  if(last.length>1){const g=$('#lc').getContext('2d'),mx=Math.max(...last.map(r=>r.f))*1.1;
+   [['f','#2EC4B6'],['b','#8A9BA8'],['m','#F2A541']].forEach(([k,c])=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();last.forEach((r,i)=>{const x=i*600/(last.length-1),y=155-r[k]/mx*150;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});
+   g.fillStyle='#E5484D';last.forEach((r,i)=>{if(r.ev.startsWith('boot'))g.fillRect(i*600/(last.length-1)-1,0,2,160)});
+   const lb=$('#lb');if(lb){const h=lb.getContext('2d');last.forEach((r,i)=>{if(r.bp<0)return;const x=i*600/(last.length-1),y=76-r.bp*.72;h.fillStyle=r.usb?'#F2A541':'#2EC4B6';h.fillRect(x-2,y-2,4,4)})}}});
+ info();health();perf();longrun();timers.push(setInterval(perf,2000),setInterval(info,10000),setInterval(health,30000),setInterval(longrun,120000))}
+/* ---- settings ---- */
+function settings(){$('#main').innerHTML='<div class="grid" id="g"></div>';api('/api/settings').then(s=>{
+ const opt=(a,sel)=>a.map((x,i)=>`<option value="${i}" ${i===sel?'selected':''}>${esc(x)}</option>`).join('');
+ $('#g').innerHTML=`<div class="card"><h2>${t('settings')}</h2>
+ <label>${t('lang')}</label><select id=s_lang><option value=tr ${s.lang==='tr'?'selected':''}>Türkçe</option><option value=en ${s.lang==='en'?'selected':''}>English</option></select>
+ <label>${t('brightness')} <b id=bv>${s.brightness}</b></label><input id=s_br type=range min=5 max=100 value=${s.brightness}>
+ <label class="inline"><input id=s_sv type=checkbox style="width:auto" ${s.saver?'checked':''}> ${t('saver')}</label>
+ <label class="inline"><input id=s_ch type=checkbox style="width:auto" ${s.charge_screen_on?'checked':''}> ${t('chg')}</label>
+ <label>${t('scr')}</label><select id=s_to>${[15,30,60,120,300,600,0].map(v=>`<option value=${v} ${v===s.screen_timeout?'selected':''}>${v===0?t('never'):v<60?v+' '+t('sec'):v/60+' '+t('min')}</option>`).join('')}</select>
+ <label>${t('tz')}</label><select id=s_tz>${opt(s.tz_list,s.tz)}</select>
+ <button class=acc id=b1 style="margin-top:14px">${t('save')}</button><div class=msg id=m1></div></div>
+ <div class="card"><h2>${t('location')}</h2><p>${esc(s.location.name)} <small>(${s.location.lat.toFixed(3)}, ${s.location.lon.toFixed(3)})</small></p>
+ <select id=s_city><option value=-1>—</option>${opt(s.cities,-1)}</select>
+ <div class=inline style="margin-top:12px"><button class=acc id=b2>${t('save')}</button><button id=b2ip>${t('useip')}</button></div><div class=msg id=m2></div></div>
+ <div class="card"><h2>${t('news')}</h2>${s.news.map((n,i)=>`<label>${i+1}. ${t('name')} / ${t('url')}</label><div class=inline><input id=nn${i} value="${esc(n.name||'')}" style="width:30%"><input id=nu${i} value="${esc(n.url||'')}" style="width:66%"></div>`).join('')}
+ <label>${t('market')}</label><input id=s_mk value="${esc(s.market_url)}"><button class=acc id=b3 style="margin-top:14px">${t('save')}</button><div class=msg id=m3></div></div>
+ <div class="card"><h2>${t('stocks')}</h2>${[0,1,2].map(i=>`<input id=st${i} maxlength=12 placeholder="${i===0?'THYAO':''}" value="${esc((s.stocks||[])[i]||'')}" style="text-transform:uppercase;margin-top:6px">`).join('')}
+ <p><small>${t('stocks_note')} ${t(s.stocks_source==='oanor'?'src_oanor':'src_yahoo')}</small></p><button class=acc id=b5>${t('save')}</button><div class=msg id=m5></div></div>
+ <div class="card"><h2>${t('favs')}</h2><div id=fl></div><button class=acc id=b4 style="margin-top:10px">${t('save')}</button><div class=msg id=m4></div></div>
+ ${s.kanguru?`<div class="card"><h2>${t('kanguru')}</h2>${['happiness','energy','attention'].map(k=>`<div class=row><span>${t(k)}</span><span>${s.kanguru[k]}</span></div><div class=bar><i style="width:${s.kanguru[k]}%"></i></div>`).join('')}</div>`:''}`;
+ $('#s_br').oninput=e=>$('#bv').textContent=e.target.value;
+ const ok=(m)=>()=>msg($(m),t('saved'),'ok'), bad=(m)=>e=>msg($(m),t('err')+': '+e.message,'bad');
+ $('#b1').onclick=()=>post('/api/settings',{lang:$('#s_lang').value,brightness:+$('#s_br').value,saver:$('#s_sv').checked,charge_screen_on:$('#s_ch').checked,screen_timeout:+$('#s_to').value,tz:+$('#s_tz').value}).then(ok('#m1')).catch(bad('#m1'));
+ $('#b2').onclick=()=>{const c=+$('#s_city').value;if(c<0)return;post('/api/settings',{city:c}).then(ok('#m2')).catch(bad('#m2'))};
+ $('#b2ip').onclick=()=>post('/api/settings',{location_ip:true}).then(ok('#m2')).catch(bad('#m2'));
+ $('#b3').onclick=()=>post('/api/settings',{news:[0,1,2,3].map(i=>({name:$('#nn'+i).value.trim(),url:$('#nu'+i).value.trim()})),market_url:$('#s_mk').value.trim()}).then(ok('#m3')).catch(bad('#m3'));
+ $('#b5').onclick=()=>post('/api/settings',{stocks:[0,1,2].map(i=>$('#st'+i).value.trim()).filter(x=>x)}).then(ok('#m5')).catch(bad('#m5'));
+ let favs=s.favorites.slice();
+ const drawF=()=>{$('#fl').innerHTML=s.apps.map(a=>{const i=favs.indexOf(a.id);return `<div class=row><label class=inline style="margin:0"><input type=checkbox style="width:auto" data-id="${a.id}" ${i>=0?'checked':''}> ${esc(a.name)}</label><span>${i>=0?`<b>${i+1}</b> <button data-u="${a.id}">↑</button>`:''}</span></div>`}).join('');
+  document.querySelectorAll('#fl input').forEach(x=>x.onchange=()=>{const id=x.dataset.id;favs=x.checked?(favs.length<8?[...favs,id]:favs):favs.filter(f=>f!==id);drawF()});
+  document.querySelectorAll('#fl button').forEach(x=>x.onclick=()=>{const i=favs.indexOf(x.dataset.u);if(i>0){[favs[i-1],favs[i]]=[favs[i],favs[i-1]];drawF()}})};
+ drawF();$('#b4').onclick=()=>post('/api/settings',{favorites:favs}).then(ok('#m4')).catch(bad('#m4'));
+})}
+/* ---- wifi ---- */
+function wifi(){$('#main').innerHTML=`<div class=grid><div class=card><h2>${t('wifi')}</h2><div id=cur></div>
+ <button id=sc>${t('scan')}</button><label>SSID</label><select id=ws></select><input id=wh placeholder="SSID" style="margin-top:6px">
+ <label>${t('password')}</label><input id=wp type=password autocomplete=off><button class=acc id=wc style="margin-top:14px">${t('connect')}</button>
+ <p><small>${t('wifi_note')}</small></p><div class=msg id=wm></div></div></div>`;
+ const st=()=>api('/api/wifi/status').then(j=>{$('#cur').innerHTML=`<div class=row><span>${t('current')}</span><span>${esc(j.saved)}</span></div>`;
+  if(j.state==='testing'){msg($('#wm'),t('testing'));setTimeout(st,1500)}else if(j.state==='ok')msg($('#wm'),t('ok')+': '+j.ssid,'ok');else if(j.state==='failed')msg($('#wm'),t('failed')+' ('+j.reason+')','bad')}).catch(()=>setTimeout(st,3000));
+ st();
+ $('#sc').onclick=()=>{$('#sc').disabled=true;api('/api/wifi/scan').then(a=>{$('#ws').innerHTML=a.map(x=>`<option>${esc(x.ssid)}</option>`).join('');$('#ws').onchange=()=>$('#wh').value=$('#ws').value;$('#wh').value=$('#ws').value}).finally(()=>$('#sc').disabled=false)};
+ $('#wc').onclick=()=>post('/api/wifi',{ssid:$('#wh').value.trim(),pass:$('#wp').value}).then(()=>{$('#wp').value='';msg($('#wm'),t('testing'));setTimeout(st,2500)}).catch(e=>msg($('#wm'),t('err')+': '+e.message,'bad'))}
+/* ---- keys ---- */
+function keys(){$('#main').innerHTML='<div class=grid id=g></div>';api('/api/keys').then(a=>{
+ $('#g').innerHTML=a.map(k=>`<div class=card><h2>${esc(k.label)}</h2><div class=row><span>${t('key')}</span><span>${k.set?esc(k.masked):t('notset')}</span></div>
+ <label>${t('key')}</label><input id=k_${k.id} type=password autocomplete=off><label>${t('base')}</label><input id=b_${k.id} value="${esc(k.base)}">
+ <div class=inline style="margin-top:12px"><button class=acc data-s="${k.id}">${t('save')}</button><button class=bad data-r="${k.id}">${t('remove')}</button></div><div class=msg id=m_${k.id}></div></div>`).join('')+`<div class=card><p><small>${t('keys_note')}</small></p></div>`;
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const id=b.dataset.s,body={id,base:$('#b_'+id).value.trim()},v=$('#k_'+id).value;if(v)body.key=v;
+  post('/api/keys',body).then(()=>{$('#k_'+id).value='';keys()}).catch(e=>msg($('#m_'+id),t('err')+': '+e.message,'bad'))});
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>post('/api/keys',{id:b.dataset.r,key:''}).then(keys))})}
+/* ---- confirmation on the device, then the action ---- */
+function confirmDev(action,el){msg(el,t('confirm_dev'));return post('/api/confirm',{action}).then(({id})=>new Promise((res,rej)=>{
+ const iv=setInterval(()=>api('/api/confirm?id='+id).then(j=>{if(j.state==='approved'){clearInterval(iv);res(id)}else if(j.state!=='pending'){clearInterval(iv);rej(new Error(t(j.state)))}}),1000)}))}
+/* ---- backup ---- */
+function backup(){$('#main').innerHTML=`<div class=grid><div class=card><h2>${t('backup')}</h2><p><small>${t('backup_note')}</small></p><a class=btn href="/api/backup">${t('download')}</a></div>
+ <div class=card><h2>${t('restore')}</h2><input type=file id=rf accept=".json,application/json"><div class=inline style="margin-top:12px"><button id=rc>${t('check')}</button><button class=acc id=ra disabled>${t('restore')}</button></div><div class=msg id=rm></div></div></div>`;
+ let body=null;
+ $('#rc').onclick=()=>{const f=$('#rf').files[0];if(!f)return;f.text().then(txt=>{body=txt;return api('/api/restore/check',{method:'POST',body:txt})}).then(j=>{
+  msg($('#rm'),`${j.entries} ${t('entries')}, ${j.skipped} ${t('skipped')} · ${esc(j.firmware)} · ${t('created')}: ${dt(j.created)}${j.other_device?' · '+t('other_dev')+' ('+esc(j.serial)+')':''}`,'ok');$('#ra').disabled=false}).catch(e=>{msg($('#rm'),t('err')+': '+e.message,'bad');$('#ra').disabled=true})};
+ $('#ra').onclick=()=>{$('#ra').disabled=true;confirmDev('restore',$('#rm')).then(id=>api('/api/restore?token='+id,{method:'POST',body})).then(()=>msg($('#rm'),t('restarting'),'ok')).catch(e=>msg($('#rm'),e.message,'bad'))}}
+/* ---- update ---- */
+/* Checked in the browser before the device asks for a confirmation:
+   image magic 0xE9, app description magic 0xABCD5432 at 32, project name at 80. */
+function checkBin(f){return f.slice(0,128).arrayBuffer().then(b=>{const u=new Uint8Array(b),d=new DataView(b);
+ if(f.size<65536)throw new Error(t('bin_small'));if(f.size>4194304)throw new Error(t('bin_big'));
+ if(u[0]!==0xE9||d.getUint32(32,true)!==0xABCD5432)throw new Error(t('bin_bad'));
+ const name=new TextDecoder().decode(u.slice(80,112)).replace(/\0.*$/s,'');if(name!=='kanguru_fridge_buddy')throw new Error(t('bin_other')+' ('+name+')');
+ return new TextDecoder().decode(u.slice(48,80)).replace(/\0.*$/s,'')})}
+function update(){$('#main').innerHTML=`<div class=grid><div class=card><h2>${t('update')}</h2><p><small>${t('fw_note')}</small></p><input type=file id=uf accept=".bin">
+ <button class=acc id=ui style="margin-top:12px">${t('install')}</button><div class=bar><i id=ub style="width:0"></i></div><div class=msg id=um></div></div></div>`;
+ $('#ui').onclick=()=>{const f=$('#uf').files[0];if(!f)return;$('#ui').disabled=true;
+  checkBin(f).then(v=>{msg($('#um'),'→ '+v);return confirmDev('ota',$('#um'))}).then(id=>new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST','/api/ota?token='+id);
+   x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(100*e.loaded/e.total);$('#ub').style.width=p+'%';msg($('#um'),t('uploading')+' '+p+'%')}};
+   x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status===200?res(j):rej(new Error(j.error||x.status))};x.onerror=()=>rej(new Error('network'));x.send(f)}))
+  .then(j=>msg($('#um'),'✓ '+(j.version||'')+' — '+t('restarting'),'ok')).catch(e=>{msg($('#um'),e.message,'bad');$('#ui').disabled=false})}}
+/* ---- device ---- */
+function device(){$('#main').innerHTML=`<div class=grid><div class=card style="grid-column:1/-1"><h2>${t('crashes_h')}</h2><div id=cr></div></div><div class=card><h2>${t('screenshot')}</h2><button id=ss>${t('take')}</button><div id=si style="margin-top:10px"></div></div>
+ <div class=card><h2>${t('restart')}</h2><button id=rs>${t('restart')}</button><div class=msg id=rsm></div></div>
+ <div class=card><h2>${t('factory')}</h2><p><small>${t('factory_note')}</small></p><button class=bad id=fr>${t('factory')}</button><div class=msg id=frm></div></div></div>`;
+ fetch('/api/crashes').then(r=>r.text()).then(txt=>{const rows=txt.trim().split('\n').slice(1).map(l=>l.split(',')).filter(r=>r.length>=9).reverse();
+  $('#cr').innerHTML=rows.length?`<table><tr><th>${t('time')}</th><th>Task</th><th>PC</th><th></th></tr>${rows.map(r=>`<tr><td>${dt(+r[0])} <small>#${esc(r[1])}</small></td><td>${esc(r[2])}</td><td><code>${esc(r[3])}</code></td><td><small>${r[7]==='1'?t('samebuild'):t('otherbuild')}</small></td></tr><tr><td colspan=4><small>${t('a2l')}</small><br><code style="word-break:break-all;font-size:12px">xtensa-esp32s3-elf-addr2line -pfiaC -e build/kanguru_fridge_buddy.elf ${esc(r[3])} ${esc(r[8])}</code></td></tr>`).join('')}</table><a class=btn href="/api/crashes?format=download">CSV</a>`:`<p>${t('nocrash')}</p>`});
+ $('#ss').onclick=()=>{fetch('/api/screenshot.bmp').then(async r=>{if(!r.ok)throw new Error((await r.json()).error);return r.blob()}).then(b=>{const u=URL.createObjectURL(b);$('#si').innerHTML=`<img src="${u}" style="width:240px;height:240px;border-radius:50%;image-rendering:pixelated"><br><a href="${u}" download="kanguru-screen.bmp">bmp</a>`}).catch(e=>$('#si').textContent=e.message)};
+ $('#rs').onclick=()=>post('/api/restart',{}).then(()=>msg($('#rsm'),t('restarting'),'ok'));
+ $('#fr').onclick=()=>{if(!confirm(t('sure')))return;confirmDev('factory',$('#frm')).then(id=>post('/api/factory?token='+id,{})).then(()=>msg($('#frm'),t('restarting'),'ok')).catch(e=>msg($('#frm'),e.message,'bad'))}}
+/* ---- notifications (and browser notifications for warning / critical) ---- */
+let lastSeq=+(localStorage.getItem('kfb_seq')||0);
+function pollNotes(){api('/api/notifications').then(a=>{a.filter(n=>n.seq>lastSeq&&n.level!=='info').reverse().forEach(n=>{if(window.Notification&&Notification.permission==='granted')new Notification(n.title,{body:n.body})});
+ if(a.length)lastSeq=Math.max(lastSeq,a[0].seq);localStorage.setItem('kfb_seq',lastSeq)}).catch(()=>{})}
+function notes(){$('#main').innerHTML=`<div class=card><div class=inline style="margin-bottom:10px"><input id=nq placeholder="${t('search')}" style="width:auto;flex:1"><select id=nl style="width:auto"><option value="">${t('all')}</option><option>info</option><option>warning</option><option>critical</option></select>
+ <button id=np>${t('allow')}</button></div><table id=nt></table></div>`;
+ $('#np').onclick=()=>window.Notification&&Notification.requestPermission();
+ api('/api/notifications').then(a=>{const draw=()=>{const q=$('#nq').value.toLowerCase(),lv=$('#nl').value;
+  const r=a.filter(n=>(!lv||n.level===lv)&&(n.title+' '+n.body).toLowerCase().includes(q));
+  $('#nt').innerHTML=`<tr><th>${t('time')}</th><th>${t('level')}</th><th>${t('title')}</th></tr>`+(r.length?r.map(n=>`<tr><td>${dt(n.time)}</td><td><span class="pill ${n.level}">${n.level}</span></td><td>${esc(n.title)}<br><small>${esc(n.body)}</small></td></tr>`).join(''):`<tr><td colspan=3>${t('none')}</td></tr>`)};
+  $('#nq').oninput=draw;$('#nl').onchange=draw;draw()})}
+/* ---- history ---- */
+function history(){$('#main').innerHTML=`<div class=card><div class=inline style="margin-bottom:10px"><input id=hq placeholder="${t('search')}" style="width:auto;flex:1">
+ <a class=btn href="/api/history?format=csv">CSV</a><a class=btn href="/api/history?format=json" download="kanguru-admin-history.json">JSON</a></div><table id=ht></table></div>`;
+ api('/api/history').then(a=>{a.reverse();const draw=()=>{const q=$('#hq').value.toLowerCase(),r=a.filter(x=>(x.ip+' '+x.action+' '+x.result).toLowerCase().includes(q));
+  $('#ht').innerHTML=`<tr><th>${t('time')}</th><th>IP</th><th>${t('action')}</th><th>${t('result')}</th></tr>`+(r.length?r.map(x=>`<tr><td>${dt(x.time)}</td><td>${esc(x.ip)}</td><td>${esc(x.action)}</td><td>${esc(x.result)}</td></tr>`).join(''):`<tr><td colspan=4>${t('none')}</td></tr>`)};
+  $('#hq').oninput=draw;draw()})}
+theme();render();pollNotes();setInterval(pollNotes,15000);
+</script>
+</body>
+</html>

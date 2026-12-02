@@ -1,0 +1,21 @@
+# Release build (Kanguru 3D's own releases): the panel accepts only firmware
+# signed with the same private key as the firmware already on the device.
+# Use it on top of sdkconfig.defaults, in a separate build folder:
+#
+#   idf.py -B build-release -D SDKCONFIG=build-release/sdkconfig ^
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.release" build
+#
+# The private key is NOT in this repository. Put your own copy at
+# firmware/kfb_signing_key.pem (ignored by git) or change the path below.
+# Lose the key and panel updates stop working; USB flashing always works.
+# Details: docs/release.md
+#
+# Without this file (plain `idf.py build`) everything works the same, only
+# without signature checks: that is the default for anyone building at home.
+
+CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT=y
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+CONFIG_SECURE_SIGNED_ON_UPDATE_NO_SECURE_BOOT=y
+# CONFIG_SECURE_SIGNED_ON_BOOT_NO_SECURE_BOOT is not set
+CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y
+CONFIG_SECURE_BOOT_SIGNING_KEY="kfb_signing_key.pem"

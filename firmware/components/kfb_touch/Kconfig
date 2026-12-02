@@ -1,0 +1,15 @@
+menu "KFB Touch"
+
+    config KFB_TOUCH_SWAP_XY
+        bool "Swap touch X/Y"
+        default n
+
+    config KFB_TOUCH_MIRROR_X
+        bool "Mirror touch X"
+        default n
+
+    config KFB_TOUCH_MIRROR_Y
+        bool "Mirror touch Y"
+        default n
+
+endmenu

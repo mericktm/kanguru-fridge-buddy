@@ -1,0 +1,23 @@
+# ESP-IDF build output
+firmware/build/
+firmware/build-release/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+# dependencies.lock IS committed: everyone builds with the same component versions
+
+# Secrets: never commit
+config/secrets.json
+*.key
+*_private.pem
+secure_boot_signing_key*.pem
+# the release signing key (docs/release.md): keep it off GitHub, back it up yourself
+kfb_signing_key*.pem
+*.pem
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.clangd

@@ -1,0 +1,8 @@
+dependencies:
+  idf: ">=5.3"
+  lvgl/lvgl: "~9.2.0"
+  # Pinned exactly: esp_lvgl_port 2.9.0 uses LV_COLOR_FORMAT_RGB565_SWAPPED,
+  # which LVGL 9.2 does not define, so "^2.4.0" broke the build on ESP-IDF 5.5.6.
+  # Change only together with an LVGL upgrade, and rebuild + retest the display.
+  espressif/esp_lvgl_port: "2.4.0"
+  espressif/esp_lcd_gc9a01: "^2.0.0"
