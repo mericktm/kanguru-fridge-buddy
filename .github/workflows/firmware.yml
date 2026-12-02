@@ -24,4 +24,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unit tests without hardware (time zones, special days, timers)
-        run: ./tests/host/run.sh
+        run: bash tests/host/run.sh
