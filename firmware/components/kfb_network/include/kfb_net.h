@@ -107,6 +107,8 @@ esp_err_t kfb_net_set_enabled(bool on);
 /* Time: SNTP + POSIX TZ. Phase 1 uses Europe/Istanbul (UTC+3, no DST). */
 esp_err_t kfb_time_sync(uint32_t timeout_ms);
 bool kfb_time_valid(void);
+/* True when the last good sync is older than max_age_s (or never happened). */
+bool kfb_time_needs_sync(uint32_t max_age_s);
 
 /* HTTPS GET with the Mozilla CA bundle. The body is returned in a
  * PSRAM buffer (NUL-terminated) that the caller frees with free().

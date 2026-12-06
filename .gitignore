@@ -4,6 +4,8 @@ firmware/build-release/
 firmware/managed_components/
 firmware/sdkconfig
 firmware/sdkconfig.old
+firmware/dist/
+firmware/kanguru-fridge-buddy-full.bin
 # dependencies.lock IS committed: everyone builds with the same component versions
 
 # Secrets: never commit

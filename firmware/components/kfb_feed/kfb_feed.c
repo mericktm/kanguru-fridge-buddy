@@ -17,6 +17,7 @@ static const char *TAG = "kfb_feed";
 #define MAX_FEEDS         6
 #define WIFI_TIMEOUT_MS   15000
 #define NTP_TIMEOUT_MS    10000
+#define NTP_REFRESH_S     3600   /* resync during feed sessions if older than this */
 #define MANUAL_MIN_GAP_S  30
 #define WARN_AFTER_FAILS  3
 #define IDLE_POLL_MS      60000
@@ -251,6 +252,10 @@ static void worker(void *arg)
             if (err != ESP_OK) {
                 kfb_net_session_end();
             }
+        } else if (err == ESP_OK && kfb_time_needs_sync(NTP_REFRESH_S)) {
+            /* Already online: correct the RTC drift while we are here. A
+             * failure here is harmless, the clock is still roughly right. */
+            (void)kfb_time_sync(NTP_TIMEOUT_MS);
         }
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "no session: %s", esp_err_to_name(err));

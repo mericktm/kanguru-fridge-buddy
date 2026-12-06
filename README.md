@@ -41,6 +41,7 @@ Donanım: [Waveshare ESP32-S3-Touch-LCD-1.28](https://docs.waveshare.com/ESP32-S
 | `tests/host/` | Donanımsız birim testleri (`tests/host/run.sh`) |
 | `tests/hardware/` | Cihaz test kayıtları |
 | `tools/` | Font üretici, Kanguru ve ekran önizlemeleri (bilgisayarda LVGL), veri üreticiler |
+| `hardware/case/` | 3D baskı kasa: STL dosyaları, baskı ve montaj notları (kendi README ve LICENSE dosyasıyla) |
 | `config/examples/` | Örnek yapılandırma; gerçek sırlar depoya girmez |
 
 ## Geliştirme
@@ -50,6 +51,7 @@ On aşamada geliştirildi: donanım, ana ekran ve Kanguru, gezinme, zaman uygula
 ## Lisans
 
 Kod [MIT lisansı](LICENSE) ile dağıtılır.
+Kasa dosyaları (`hardware/case/`) kendi lisans dosyasındaki koşullarla dağıtılır.
 Gömülü fontlar (Inter, JetBrains Mono) SIL Open Font License 1.1 altındadır: `firmware/components/kfb_ui/fonts/LICENSE-fonts.txt`.
 "Kanguru" adı, logosu ve karakter tasarımı marka kimliğidir; MIT lisansının kapsamında değildir.
 

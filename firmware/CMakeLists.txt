@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 # SemVer + build number. 0.1.x = phase 1 (hardware), 0.2.x = phase 2 (home screen, Kanguru), 0.3.x = phase 3 (navigation).
-set(PROJECT_VER "1.0.0")
+set(PROJECT_VER "1.0.1")
 
 # Git commit in the firmware metadata (product spec 16.2); "unknown" for a
 # source tree without git (e.g. a downloaded zip).

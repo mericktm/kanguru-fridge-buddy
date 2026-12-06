@@ -2,6 +2,14 @@
 
 Sürüm biçimi: SemVer + build numarası (`1.2.0+build.15`).
 
+## 1.0.1 — Saat kayması düzeltmesi
+
+- **Saat ileri/geri kayıyordu (ör. birkaç günde ~20 dk).** Ekran kapalıyken çip hafif uykuda ve saat dahili RTC osilatörüyle ilerliyor; bu osilatör sıcaklığa göre kayar. İnternetten saat eşitleme 12 saatte bir planlanmıştı ama bekleme FreeRTOS tik'iyle sayılıyordu ve tik'ler hafif uykuda durduğu için eşitleme günlerce gecikebiliyordu.
+  - Zaman servisi artık `esp_timer` ile planlanıyor (uykuda da doğru sayar) ve 3 saatte bir eşitliyor; ekran uzun bir aradan sonra açılınca 10 saniye içinde eşitler.
+  - Veri güncellemeleri (hava durumu, haberler…) için zaten internete bağlanılmışsa ve son eşitleme 1 saatten eskiyse saat de o sırada düzeltilir.
+- CI: ESP-IDF 5.5.6; host testleri `bash` ile çalıştırılıyor.
+- Kasa dosyaları: `hardware/case/`.
+
 ## 1.0.0 — İlk kararlı sürüm
 
 İlk herkese açık sürüm. 0.12.2'ye göre yeni özellik yok; yayın hazırlığı:

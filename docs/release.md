@@ -23,6 +23,15 @@ espsecure.py generate_signing_key --version 2 --scheme rsa3072 kfb_signing_key.p
 
 ## 3. İmzalı derleme
 
+**Kısa yol (Windows):** 3. ve 4. adımları tek komutta yapan betik. Anahtarı derleme süresince `firmware/` içine kopyalar, bitince (hata olsa bile) siler ve iki dosyayı sürüm adıyla `firmware/dist/v<sürüm>/` klasörüne SHA-256 kodlarıyla birlikte koyar:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\release\build-release.ps1 -Key C:\anahtar\kfb_signing_key.pem
+eleaseuild-release.ps1 -Key C:nahtar\kfb_signing_key.pem
+```
+
+`-OutDir` ile çıktı klasörü, `-Clean` ile sıfırdan derleme seçilir. Elle yapmak istersen:
+
 `firmware/` klasöründe, ayrı bir derleme klasörüyle (normal `build/` etkilenmez):
 
 ```

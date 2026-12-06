@@ -1,5 +1,6 @@
 #include "kfb_net.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -16,6 +17,7 @@
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_random.h"
+#include "esp_timer.h"
 #include "esp_netif.h"
 #include "esp_netif_sntp.h"
 #include "esp_wifi.h"
@@ -435,42 +437,56 @@ bool kfb_net_session_busy(void)
 
 /* ---------------- Background time service ---------------- */
 
-#define SYNC_PERIOD_S   (12 * 3600)
+/* The clock runs on the internal RTC oscillator while the chip light-sleeps,
+ * which can drift by minutes a day, so resync often. Schedule by esp_timer
+ * (kept across light sleep): FreeRTOS ticks stop during manual light sleep,
+ * so a tick-based 12 h wait could stretch to days. */
+#define SYNC_PERIOD_S   (3 * 3600)
 #define SYNC_RETRY_S    (30 * 60)
+#define SYNC_POLL_MS    10000
+
+static volatile int64_t s_last_sync_us;   /* esp_timer time of the last good sync, 0 = never */
+
+static int64_t sync_age_s(void)
+{
+    if (s_last_sync_us == 0) {
+        return INT64_MAX;
+    }
+    return (esp_timer_get_time() - s_last_sync_us) / 1000000;
+}
+
+bool kfb_time_needs_sync(uint32_t max_age_s)
+{
+    return sync_age_s() >= (int64_t)max_age_s;
+}
 
 static void time_service_task(void *arg)
 {
     (void)arg;
     vTaskDelay(pdMS_TO_TICKS(3000)); /* let the UI come up first */
+    int64_t next_try_us = 0;          /* esp_timer deadline for the next attempt */
     for (;;) {
-        uint32_t wait_s = SYNC_PERIOD_S;
-        while (!s_radio_allowed) {
-            vTaskDelay(pdMS_TO_TICKS(5000));   /* screen off: sync after wake */
-        }
-        if (s_has_creds && s_enabled) {
+        int64_t now_us = esp_timer_get_time();
+        bool due = s_has_creds && s_enabled && s_radio_allowed &&
+                   (now_us >= next_try_us || s_sync_state == KFB_SYNC_NEVER) &&
+                   kfb_time_needs_sync(SYNC_PERIOD_S);
+        if (due) {
             esp_err_t err = kfb_net_session_begin(15000);
             if (err == ESP_OK) {
                 err = kfb_time_sync(10000);
                 kfb_net_session_end();
             }
             if (err == ESP_OK) {
-                s_sync_state = KFB_SYNC_OK;
-                s_last_sync = time(NULL);
                 ESP_LOGI(TAG, "time service: clock synchronised");
+                next_try_us = esp_timer_get_time() + (int64_t)SYNC_PERIOD_S * 1000000;
             } else {
                 s_sync_state = KFB_SYNC_FAILED;
-                wait_s = SYNC_RETRY_S;
+                next_try_us = esp_timer_get_time() + (int64_t)SYNC_RETRY_S * 1000000;
                 ESP_LOGW(TAG, "time service: sync failed (%s), retry in %d min", esp_err_to_name(err),
                          SYNC_RETRY_S / 60);
             }
         }
-        /* Sleep in 1-minute steps so new credentials are picked up soon. */
-        for (uint32_t t = 0; t < wait_s; t += 60) {
-            vTaskDelay(pdMS_TO_TICKS(60000));
-            if (s_has_creds && s_enabled && s_sync_state == KFB_SYNC_NEVER) {
-                break; /* credentials just set or Wi-Fi switched back on */
-            }
-        }
+        vTaskDelay(pdMS_TO_TICKS(SYNC_POLL_MS));
     }
 }
 
@@ -772,6 +788,9 @@ esp_err_t kfb_time_sync(uint32_t timeout_ms)
     esp_err_t err = esp_netif_sntp_sync_wait(pdMS_TO_TICKS(timeout_ms));
     esp_netif_sntp_deinit();
     if (err == ESP_OK) {
+        s_last_sync_us = esp_timer_get_time();
+        s_last_sync = time(NULL);
+        s_sync_state = KFB_SYNC_OK;
         kfb_post(KFB_EV_TIME_SYNCED, NULL, 0);
     }
     return err;
